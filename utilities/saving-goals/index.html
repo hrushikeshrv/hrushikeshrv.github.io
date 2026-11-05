@@ -4,65 +4,76 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Savings Goal Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // Pick the theme before the page draws, so it never flashes the wrong colors.
+    (function () {
+      var pref = localStorage.getItem('savings-theme') || 'auto';
+      var dark = pref === 'dark' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    })();
+  </script>
 </head>
 <body>
 <div class="viz-root">
   <header class="page-header">
-    <h1>Savings goal planner</h1>
-    <p class="sub">Add the things you're saving for. The planner works out how much to put away each month and where to put it.</p>
+    <div>
+      <h1>Savings goal planner</h1>
+      <p class="sub">Add the things you're saving for. The planner works out how much to put away each month and where to put it.</p>
+    </div>
+    <div class="seg theme-seg" role="group" aria-label="Color theme">
+      <button type="button" data-theme-pref="auto">Auto</button>
+      <button type="button" data-theme-pref="light">Light</button>
+      <button type="button" data-theme-pref="dark">Dark</button>
+    </div>
   </header>
 
   <main>
-    <section class="card" id="setup">
+    <section id="setup">
       <div class="card-head">
         <h2>Your goals</h2>
-      </div>
-
-      <div class="table-wrap">
-        <table class="goals-table">
-          <thead>
-            <tr>
-              <th>Goal name</th>
-              <th>Target amount</th>
-              <th>Start saving</th>
-              <th>Need it by</th>
-              <th>Already saved</th>
-              <th>Term</th>
-              <th class="num">Monthly needed</th>
-              <th><span class="sr-only">Remove</span></th>
-            </tr>
-          </thead>
-          <tbody id="goalsBody"></tbody>
-        </table>
-      </div>
-
-      <div class="actions">
-        <button type="button" id="addGoal" class="btn primary">+ Add goal</button>
         <button type="button" id="clearAll" class="btn ghost">Clear all</button>
       </div>
 
+      <div class="add-row">
+        <span class="hint">Add a goal:</span>
+        <div class="add-buttons" id="addButtons"></div>
+      </div>
+
+      <div class="goal-list" id="goalsList"></div>
+
       <details class="assumptions">
-        <summary>Assumptions: expected returns and how investments are picked</summary>
+        <summary>Assumptions: returns, inflation, tax figures, and how investments are picked</summary>
         <div class="assump-body">
           <div>
             <h4>Expected yearly return</h4>
             <p class="hint">Rough long-run averages. Change them to see how your plan shifts.</p>
             <div class="rates" id="rates"></div>
+            <p class="hint tax-note" id="taxNote"></p>
           </div>
           <div>
             <h4>Mix by time left until the goal</h4>
-            <p class="hint">Each goal follows this mix and gets safer as its date gets closer. Short term is under 3 years, medium term is 3 to 10 years, long term is 10+ years.</p>
-            <div class="table-wrap"><table class="glide-table" id="glideTable"></table></div>
+            <p class="hint">Each goal type follows its own mix and gets safer as its date gets closer. Short term is under 3 years, medium term is 3 to 10 years, long term is 10+ years.</p>
+            <div id="glideTables"></div>
           </div>
         </div>
       </details>
     </section>
 
     <section id="results">
-      <div class="card empty" id="emptyState">Add at least one goal with an amount and a need-by date after its start month to see your plan.</div>
+      <div class="card empty" id="emptyState">Add a goal above to see your plan.</div>
 
       <div id="resultsBody" hidden>
+        <div class="results-bar">
+          <h2>Your plan</h2>
+          <button type="button" id="exportExcel" class="btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+            Download Excel
+          </button>
+        </div>
         <div class="tiles" id="tiles"></div>
 
         <div class="charts">
@@ -99,7 +110,7 @@
         <section class="card">
           <div class="card-head">
             <h2>Savings plan</h2>
-            <div class="seg" role="group" aria-label="Table view">
+            <div class="seg view-seg" role="group" aria-label="Table view">
               <button type="button" data-view="month" class="on" aria-pressed="true">Monthly</button>
               <button type="button" data-view="year" aria-pressed="false">Yearly</button>
             </div>
@@ -117,6 +128,8 @@
 </div>
 
 <script src="charts.js"></script>
+<script src="goals.js"></script>
+<script src="export.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

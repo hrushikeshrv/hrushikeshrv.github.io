@@ -176,11 +176,11 @@
               </label>
               <span id="downPaymentDisplay" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded">20% ($100,000)</span>
             </div>
-            <input type="range" id="downPaymentPercent" min="3" max="50" step="1" value="20" class="w-full accent-emerald-600 cursor-pointer">
+            <input type="range" id="downPaymentPercent" min="0" max="100" step="1" value="20" class="w-full accent-emerald-600 cursor-pointer">
             <div class="flex justify-between text-[10px] text-slate-400 font-medium">
-              <span>3% (Min Conv)</span>
+              <span>0% (Full Loan)</span>
               <span>20% (No PMI)</span>
-              <span>50%</span>
+              <span>100% (All Cash)</span>
             </div>
           </div>
 
@@ -381,7 +381,7 @@
               <i class="fa-solid fa-wallet text-emerald-600"></i>
             </div>
             <div id="kpiTotalCash" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-2">$125,000</div>
-            <p id="kpiCashSubtext" class="text-[10px] sm:text-[11px] text-slate-500 mt-1 truncate">Down + Reserve</p>
+            <p id="kpiCashSubtext" class="text-[10px] sm:text-[11px] text-slate-500 mt-1 truncate">Down: $100,000 + Reserve: $25,000</p>
           </div>
 
           <!-- Card 2: Initial Monthly Savings -->
@@ -774,7 +774,7 @@
 
     // Monthly Mortgage Amortization Calculation
     function calculateMonthlyMortgage(loanAmount, annualRate, loanTermYears) {
-      if (loanAmount <= 0) return 0;
+      if (!loanAmount || loanAmount <= 0) return 0;
       const monthlyRate = (annualRate / 100) / 12;
       const totalPayments = loanTermYears * 12;
       if (monthlyRate === 0) return loanAmount / totalPayments;
@@ -844,7 +844,7 @@
     function generateHousingCostSchedule(params) {
       const schedule = [];
       const loanAmount = Math.max(0, params.homePrice - params.downPaymentDollar);
-      const monthlyPAndI = calculateMonthlyMortgage(loanAmount, params.mortgageRate, params.loanTermYears);
+      const monthlyPAndI = loanAmount > 0 ? calculateMonthlyMortgage(loanAmount, params.mortgageRate, params.loanTermYears) : 0;
       const monthlyRate = (params.mortgageRate / 100) / 12;
       const taxRate = params.effectiveTaxRate / 100;
       const affRatio = params.affordabilityRatio / 100;
@@ -860,16 +860,18 @@
         let yearInterest = 0;
         let yearPrincipal = 0;
 
-        for (let m = 0; m < 12; m++) {
-          if (balance > 0) {
-            const interestPayment = balance * monthlyRate;
-            let principalPayment = monthlyPAndI - interestPayment;
-            if (principalPayment > balance) {
-              principalPayment = balance;
+        if (balance > 0 && monthlyPAndI > 0) {
+          for (let m = 0; m < 12; m++) {
+            if (balance > 0) {
+              const interestPayment = balance * monthlyRate;
+              let principalPayment = monthlyPAndI - interestPayment;
+              if (principalPayment > balance) {
+                principalPayment = balance;
+              }
+              balance -= principalPayment;
+              yearInterest += interestPayment;
+              yearPrincipal += principalPayment;
             }
-            balance -= principalPayment;
-            yearInterest += interestPayment;
-            yearPrincipal += principalPayment;
           }
         }
 
@@ -1042,7 +1044,7 @@
       document.getElementById('kpiPreNetSubtext').textContent = `Net: ${currencyFmt.format(yr1Pre.reqGrossAnnual * (1 - params.effectiveTaxRate / 100))}/yr`;
 
       document.getElementById('kpiPostGrossIncome').textContent = currencyFmt.format(yr1Post.reqGrossAnnual);
-      document.getElementById('kpiPostHousingSubtext').textContent = `Housing ${currencyFmt.format(yr1Post.avgMonthlyCost)}/mo`;
+      document.getElementById('kpiPostHousingSubtext').textContent = params.downPaymentPercent >= 100 ? `Cash purchase (Tax & Maint ${currencyFmt.format(yr1Post.avgMonthlyCost)}/mo)` : `Housing ${currencyFmt.format(yr1Post.avgMonthlyCost)}/mo`;
 
       // Render Tables
       renderSavingsTable(currentSavingsSchedule);

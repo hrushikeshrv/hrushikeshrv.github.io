@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Savings Goal Planner</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="viz-root">
+  <header class="page-header">
+    <h1>Savings goal planner</h1>
+    <p class="sub">Add the things you're saving for. The planner works out how much to put away each month and where to put it.</p>
+  </header>
+
+  <main>
+    <section class="card" id="setup">
+      <div class="card-head">
+        <h2>Your goals</h2>
+      </div>
+
+      <div class="table-wrap">
+        <table class="goals-table">
+          <thead>
+            <tr>
+              <th>Goal name</th>
+              <th>Target amount</th>
+              <th>Start saving</th>
+              <th>Need it by</th>
+              <th>Already saved</th>
+              <th>Term</th>
+              <th class="num">Monthly needed</th>
+              <th><span class="sr-only">Remove</span></th>
+            </tr>
+          </thead>
+          <tbody id="goalsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="addGoal" class="btn primary">+ Add goal</button>
+        <button type="button" id="clearAll" class="btn ghost">Clear all</button>
+      </div>
+
+      <details class="assumptions">
+        <summary>Assumptions: expected returns and how investments are picked</summary>
+        <div class="assump-body">
+          <div>
+            <h4>Expected yearly return</h4>
+            <p class="hint">Rough long-run averages. Change them to see how your plan shifts.</p>
+            <div class="rates" id="rates"></div>
+          </div>
+          <div>
+            <h4>Mix by time left until the goal</h4>
+            <p class="hint">Each goal follows this mix and gets safer as its date gets closer. Short term is under 3 years, medium term is 3 to 10 years, long term is 10+ years.</p>
+            <div class="table-wrap"><table class="glide-table" id="glideTable"></table></div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section id="results">
+      <div class="card empty" id="emptyState">Add at least one goal with an amount and a need-by date after its start month to see your plan.</div>
+
+      <div id="resultsBody" hidden>
+        <div class="tiles" id="tiles"></div>
+
+        <div class="charts">
+          <figure class="card chart-card">
+            <figcaption>
+              <h3>Projected balance by investment type</h3>
+              <p>Everything you've saved across all goals, split by where it's invested. Dips are goals being reached and spent.</p>
+            </figcaption>
+            <div class="chart" id="chartBalance"></div>
+          </figure>
+          <figure class="card chart-card">
+            <figcaption>
+              <h3>Money you put in vs. investment growth</h3>
+              <p>How much of your balance is your own deposits and how much is earnings.</p>
+            </figcaption>
+            <div class="chart" id="chartGrowth"></div>
+          </figure>
+          <figure class="card chart-card">
+            <figcaption>
+              <h3>Progress toward each goal</h3>
+              <p>Each goal's balance over time. The dot marks the month it hits its target.</p>
+            </figcaption>
+            <div class="chart" id="chartGoals"></div>
+          </figure>
+          <figure class="card chart-card">
+            <figcaption>
+              <h3>Where each month's savings go</h3>
+              <p>Your monthly deposit split by investment type. It shifts toward safer options as goals get close.</p>
+            </figcaption>
+            <div class="chart" id="chartSplit"></div>
+          </figure>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <h2>Savings plan</h2>
+            <div class="seg" role="group" aria-label="Table view">
+              <button type="button" data-view="month" class="on" aria-pressed="true">Monthly</button>
+              <button type="button" data-view="year" aria-pressed="false">Yearly</button>
+            </div>
+          </div>
+          <p class="hint" id="planHint">Click a month to see how it splits across your goals.</p>
+          <div class="table-wrap tall">
+            <table class="plan-table" id="planTable"></table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <p class="disclaimer">This is a planning tool, not financial advice. Returns are estimates and real markets go up and down. Index funds especially can lose value in the short run, which is why the planner moves money out of them as a goal gets close.</p>
+  </main>
+</div>
+
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
